@@ -1,0 +1,96 @@
+/*
+ * tailwind/charts.css — FROZEN. htmx-v5's OWN copy (2026-09-17): the sized
+ * FRAME a canvas draws into, the category dot and the legend. Nothing here
+ * composes a card.
+ *
+ * WHY v5 CARRIES ITS OWN. v4's copy also shipped `.stat-card` — a card with
+ * an icon tile pinned top-right, a reserved 3rem gutter, a clamped figure
+ * size and a `.stat-cards` auto-fit row. That is a COMPOSED SECTION, and on
+ * this template composition is the model's: a key figure with an icon is a
+ * .card, a label, a number and an icon, written from the brief in
+ * utilities. So every `.stat-*` rule is gone here. What is left is the
+ * mechanism Chart.js cannot do without.
+ *
+ * WHAT IS DELIBERATELY NOT HERE: the chart. Measured 2026-09-12 on two apps
+ * built from one prompt, ours and a reference builder's: ours hand-built a
+ * bar chart out of six pale tracks with an accent bar sized by an inline
+ * height, and three months with no spend rendered as three full-height pale
+ * blocks — unreadable. Theirs was a real chart with a baseline, axis labels
+ * and gridlines. A chart is a thing a tested library does well and a page of
+ * divs does badly, so the platform vendors one (public/chart.min.js) and
+ * behavior.js drives it from data attributes:
+ *
+ *   <div class="chart">
+ *     <canvas data-chart="bar" data-labels='["Apr","May","Jun"]'
+ *             data-values='[0,1327,880]' data-format="currency"></canvas>
+ *   </div>
+ *
+ * COLOUR. Series colours are the six `--chart-N` tokens the app writes into
+ * theme.css. behavior.js reads them off the canvas at render time and again
+ * when the theme flips; the dot and the legend below paint them directly.
+ * No literal colour anywhere in this file.
+ */
+
+@layer components {
+
+  /* ---- The frame -----------------------------------------------------------
+     WHEN: around EVERY <canvas data-chart>. The library fills whatever box it
+     is given, so the box has to have a height of its own — a canvas with
+     `maintainAspectRatio:false` inside an unsized parent is 0px tall. --h
+     sets it (`style="--h: 12rem"`); 16rem is a card's worth. `position:
+     relative` is what the library's responsive sizing measures against, and
+     `min-w-0` keeps a chart in a grid column from demanding its intrinsic
+     width. The canvas itself is made block and full-size so its own default
+     inline box adds no 4px gap. */
+  .chart {
+    @apply relative w-full min-w-0;
+    height: var(--h, 16rem);
+  }
+  .chart > canvas { @apply block h-full w-full; }
+  .chart-sm { --h: 9rem; }
+  .chart-lg { --h: 22rem; }
+
+  /* ---- The category dot ----------------------------------------------------
+     WHEN: beside a category name in a list, a table row or a legend item, so
+     the colour a slice wears is the colour the row wears. An 8px disc; .c1…c6
+     pick the series slot, matching the order the chart assigned. Default is
+     the brand. `shrink-0` because it sits in a flex row beside text. */
+  .dot {
+    @apply inline-block size-2 shrink-0 rounded-full align-middle;
+    background: var(--dot, var(--chart-1));
+  }
+  .dot.c1 { --dot: var(--chart-1); }
+  .dot.c2 { --dot: var(--chart-2); }
+  .dot.c3 { --dot: var(--chart-3); }
+  .dot.c4 { --dot: var(--chart-4); }
+  .dot.c5 { --dot: var(--chart-5); }
+  .dot.c6 { --dot: var(--chart-6); }
+  .dot-lg { @apply size-3; }
+
+  /* ---- The legend ----------------------------------------------------------
+     WHEN: a doughnut or pie whose categories carry a VALUE worth reading
+     ("Groceries · $412 · 26%"). The library's own legend is a row of names;
+     this one is an HTML list, so it can hold a figure and wrap like text.
+     Turn the canvas legend off beside it with data-legend="false". Each
+     .legend-item is: .dot.cN · the name · (optional) a .legend-value pushed
+     to the right. */
+  .chart-legend {
+    @apply m-0 flex list-none flex-col gap-2 p-0 text-sm;
+  }
+  .legend-item {
+    @apply flex min-w-0 items-center gap-2;
+  }
+  .legend-item > span:not(.dot):not(.legend-value) { @apply min-w-0 truncate; }
+  .legend-value {
+    @apply ml-auto shrink-0 pl-3 text-right text-muted tabular-nums;
+  }
+  /* Beside a chart on a laptop, under it on a phone: the wrapper a doughnut
+     and its legend share. */
+  .chart-with-legend {
+    @apply grid items-center gap-6;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 40rem) {
+    .chart-with-legend { grid-template-columns: minmax(0, 1.2fr) minmax(10rem, 1fr); }
+  }
+}

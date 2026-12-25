@@ -1,0 +1,23 @@
+/* إدارة مشاريع — هوية حمراء قانية واضحة ومريحة للقراءة. */
+:root {
+  --canvas:#f8f4f4; --surface:#ffffff; --surface-2:#f2e8e9; --border:#e5d5d8; --border-strong:#c9aeb4;
+  --ink:#2d171c; --muted:#765e64; --accent:#a30f2d; --accent-hover:#850b24; --accent-ink:#ffffff;
+  --accent-text:#94102b; --accent-strong:#741025; --accent-soft:#f7e3e8; --accent-border:#dfadb9;
+  --success:#18845b; --success-ink:#ffffff; --success-soft:#e4f5ed; --success-strong:#116b49;
+  --warning:#a66a08; --warning-ink:#ffffff; --warning-soft:#fff3d8; --warning-strong:#875607;
+  --danger:#b5122b; --danger-ink:#ffffff; --danger-soft:#fde8ec; --danger-strong:#8e0d24;
+  --chart-1:#a30f2d; --chart-2:#c33b55; --chart-3:#df8293; --chart-4:#d29a43; --chart-5:#765e64; --chart-6:#477c9c;
+  --font-display:"Cairo",system-ui,sans-serif; --font-body:"Cairo",system-ui,sans-serif;
+  --radius-card:16px; --radius-btn:12px; --radius-input:12px; --card-pad:1rem;
+  --font-mono:"JetBrains Mono Variable",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --font-sans:"Cairo",system-ui,sans-serif; --display-weight:700; --display-tracking:-0.02em; --eyebrow-tracking:0.08em;
+}
+html[data-theme="dark"] {
+  --canvas:#1d1115; --surface:#2a1a20; --surface-2:#38232b; --border:#563640; --border-strong:#79505c;
+  --ink:#fff1f4; --muted:#d0b4bc; --accent:#c52a49; --accent-hover:#a91d3b; --accent-ink:#ffffff;
+  --accent-text:#ff9caf; --accent-strong:#ffc0cc; --accent-soft:#48232e; --accent-border:#78404f;
+  --success:#36a77b; --success-ink:#071b12; --success-soft:#18372c; --success-strong:#72d4aa;
+  --warning:#d59a35; --warning-ink:#211605; --warning-soft:#40351f; --warning-strong:#efbd68;
+  --danger:#f0445e; --danger-ink:#ffffff; --danger-soft:#40232d; --danger-strong:#ff8999;
+  --chart-1:#ff9caf; --chart-2:#c52a49; --chart-3:#df8293; --chart-4:#d7a45d; --chart-5:#d0b4bc; --chart-6:#70a6c8;
+}

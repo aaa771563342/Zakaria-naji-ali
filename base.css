@@ -1,0 +1,212 @@
+/*
+ * tailwind/base.css — FROZEN. htmx-v5's OWN copy (2026-09-17).
+ *
+ * WHY v5 CARRIES ITS OWN. On this template NOTHING IN THE PLATFORM DECIDES
+ * HOW AN APP LOOKS. v4's base.css put back a whole type ramp on top of
+ * Tailwind's preflight — h1 at clamp(2rem … 3rem), which is the 48px
+ * headline measured as the gap against the reference pages, plus h2–h6
+ * sizes, a heading weight and tracking, body line-height 1.6 and a colour
+ * and underline for every bare link. Those are DESIGN DECISIONS, and on v5
+ * they belong to the model: the numbers are in prompt.md, the face and the
+ * weight are tokens the model writes into theme.css, and a headline's size
+ * is a utility on the element.
+ *
+ * WHAT IS LEFT HERE IS MECHANISM — the things an app cannot express as a
+ * choice because they are about the document behaving correctly:
+ *   · the structural TOKENS the design layer reads (depth, ring, z-scale,
+ *     easings, the page's own ink/canvas) — lib/themeShape.ts parses this
+ *     file's :root to decide which token names an app may declare, so this
+ *     block IS the contract;
+ *   · color-scheme per theme, so native controls and scrollbars follow;
+ *   · the focus-visible ring (accessibility, one treatment per document);
+ *   · native controls: the checkbox/radio size and accent, the range and
+ *     progress accent, the summary marker — v3's lesson, where a shared
+ *     `input, textarea, select` rule stretched every checkbox and an app
+ *     replaced its checkbox with a dropdown to dodge it;
+ *   · `truncate` on an inline (overflow needs a box);
+ *   · `.icon` / `.icon-sm` / `.icon-lg`, because preflight blocks every svg
+ *     and a glyph is not a picture;
+ *   · `.tabular` / `.num`;
+ *   · the mono FACE for code (a token mapping, not a treatment) and
+ *     `pre { overflow-x: auto }`, which is the horizontal-overflow the pixel
+ *     gate exists to catch;
+ *   · cursor on a button, `[hidden]`, the scrollbar following the theme;
+ *   · THE MOTION KILL-SWITCH, which since 2026-09-17 answers BOTH the media
+ *     query and `html.reduced-motion` — behavior.js mirrors the visitor's
+ *     preference and `data-motion="off"` onto that class, and the app's own
+ *     keyframes are gated on it (docs/v5-notes/G-motion-is-the-models.md).
+ *
+ * WHAT IS GONE, and where it went: h1–h6 sizes, weight, tracking and
+ * line-height → the model's utilities and theme.css tokens (the one default
+ * kept is the display FACE); body font-size, line-height and text-rendering
+ * → the model's; `a:not([class])` colour and underline → the model's;
+ * `scroll-behavior: smooth` → motion is the model's; `::selection`,
+ * `strong` weight, `p { text-wrap }` and the code/kbd/pre decoration → the
+ * model's, in app.css or utilities.
+ *
+ * COLOUR: every value is a var() from theme.css. No literal hex, for the
+ * reason v4's copy gives — a literal here would be the one place in the
+ * design layer the validator's own rule was not kept.
+ */
+
+@layer base {
+  /* truncate ON AN INLINE does nothing — overflow needs a box — so a
+     nowrap title painted straight across the date beside it (an overdue
+     list, 2026-09-12). A truncated inline becomes an inline-block that
+     cannot exceed its line; block and flex elements are untouched. */
+  :where(a, span, em, strong, b, i, code, small).truncate { display: inline-block; max-width: 100%; vertical-align: bottom; }
+
+  /* ---- Structural tokens ---------------------------------------------
+     theme.css writes the palette and the type tokens; these are the
+     stylesheet's own — depth, focus, stacking, easing — and lib/themeShape.ts
+     reads this block to decide which names an app's theme.css may declare.
+     --radius (bare) is also what lib/palettes.ts looks for to decide that
+     this template supplies shape and theme.css may stay out of it. */
+  :root {
+    --radius: var(--radius-lg);
+    --radius-pill: 9999px;
+
+    /* Depth, tinted from the ink so it belongs to the theme — and, in dark,
+       from the canvas, because where --ink is light a tinted shadow is a
+       halo. light-dark() picks by the element's color-scheme, which every
+       block theme.css writes declares, so ONE declaration is right on both
+       grounds and there is no dark rebuild to lose to. A retune is the
+       app's: write it with light-dark() too, or under both selectors. */
+    --shadow: 0 1px 2px light-dark(color-mix(in srgb, var(--ink) 6%, transparent), color-mix(in srgb, var(--canvas) 70%, transparent));
+    --shadow-raised: 0 1px 2px light-dark(color-mix(in srgb, var(--ink) 6%, transparent), color-mix(in srgb, var(--canvas) 75%, transparent)),
+                     0 8px 24px light-dark(color-mix(in srgb, var(--ink) 7%, transparent), color-mix(in srgb, var(--canvas) 80%, transparent));
+    --shadow-menu: 0 4px 12px light-dark(color-mix(in srgb, var(--ink) 10%, transparent), color-mix(in srgb, var(--canvas) 75%, transparent)),
+                   0 12px 32px light-dark(color-mix(in srgb, var(--ink) 12%, transparent), color-mix(in srgb, var(--canvas) 80%, transparent));
+
+    --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 34%, transparent);
+    --ring-danger: 0 0 0 3px color-mix(in srgb, var(--danger) 32%, transparent);
+
+    /* Stacking, named so an app never invents z-index: 9999. */
+    --z-sticky: 20;
+    --z-scrim: 30;
+    --z-drawer: 40;
+    --z-menu: 50;
+    --z-modal: 60;
+    --z-tooltip: 70;
+    --z-toast: 80;
+
+    --ease: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* THE PAGE'S OWN INK AND CANVAS, computed here on :root and inherited
+       as values. A section that inverts itself remaps --ink and --canvas on
+       its own element so everything inside it paints correctly — and then
+       cannot read the page's originals from that same element, because a
+       custom property resolves where it is declared. These two are how such
+       a section paints its own background. The app writes the section; the
+       platform keeps the pair it needs to. */
+    --page-ink: var(--ink);
+    --page-canvas: var(--canvas);
+    --page-surface-2: var(--surface-2);
+  }
+
+  html[data-theme="dark"] { color-scheme: dark; }
+  html[data-theme="light"] { color-scheme: light; }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* The ground goes on <body> so nothing sits on a white strip. No
+     font-size and no line-height: those are the app's, and a default here
+     is a default the model has to fight. */
+  body {
+    @apply font-body bg-canvas text-ink antialiased min-h-screen;
+  }
+
+  /* THE ONE TYPE DEFAULT: the display FACE, so a heading written with no
+     class is still in the family the app chose. Its SIZE, weight, tracking
+     and leading are the model's — utilities on the element, tokens in
+     theme.css. */
+  h1, h2, h3, h4, h5, h6 { @apply font-display; }
+
+  /* The mono face is a token mapping, not a treatment; `pre` scrolls rather
+     than widening the page. Everything else about code is the app's. */
+  code, kbd, samp, pre { @apply font-mono; }
+  pre { @apply overflow-x-auto; }
+
+  .tabular, .num { font-variant-numeric: tabular-nums; }
+
+  /* ---- Focus -----------------------------------------------------------
+     One treatment for the document: keyboard users get a ring, pointer users
+     never see it. A component that needs a different shape changes the
+     radius, never the ring. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Tailwind v4 took the pointer off buttons. A button is a button. */
+  button, [role="button"], summary, label[for] { cursor: pointer; }
+  button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+
+  /* ---- Native controls --------------------------------------------------
+     THE CHECKBOX LESSON (v3, 2026-08-13): a shared `input, textarea, select`
+     rule stretched every checkbox to 100% width with a box drawn round the
+     tick, and an app replaced its checkbox with a dropdown to dodge it. Here
+     the shared field styling lives on .input (components.css, the app's) and
+     never on the element, so a bare checkbox is a checkbox. What the element
+     rules below do is only what every control wants: the accent, and a size. */
+  input[type="checkbox"], input[type="radio"] {
+    @apply size-4 shrink-0 align-middle;
+    accent-color: var(--accent);
+  }
+  input[type="range"] { accent-color: var(--accent); }
+  progress { accent-color: var(--accent); }
+
+  /* A summary's marker differs per engine and is never what the design
+     wants; the accordion draws its own chevron. */
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+
+  /* AN ICON FLOWS WITH THE TEXT IT SITS IN. Preflight blocks every svg, which
+     is right for a picture and wrong for a glyph: five rating stars stacked
+     down a card, twice, in two v3 apps. inline-block is invisible inside a
+     flex or grid parent (a flex item is blockified anyway), so an icon in a
+     button is byte-for-byte what it was. */
+  .icon {
+    @apply inline-block size-[1.125rem] shrink-0 align-middle;
+  }
+  .icon-sm { @apply size-[0.9375rem]; }
+  .icon-lg { @apply size-[1.375rem]; }
+
+  /* Scrollbars follow the theme, where the engine allows. */
+  * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+
+  [hidden] { display: none !important; }
+}
+
+/* THE MOTION KILL-SWITCH. Not politeness: the condition on which motion is
+   allowed at all. Every transition and animation in this stylesheet, in the
+   seeded primitives and in the app's own app.css collapses to nothing for a
+   reader who asked.
+
+   TWO SELECTORS SINCE 2026-09-17, because motion is the model's and
+   `html.reduced-motion` is the ONE signal it is told to read: behavior.js
+   mirrors prefers-reduced-motion onto that class AND sets it for
+   `data-motion="off"` (the switch the pixel gate uses to photograph a page
+   still), so the class covers the case the media query cannot see. The
+   media query stays for a page whose script never ran. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html.reduced-motion *,
+html.reduced-motion *::before,
+html.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
